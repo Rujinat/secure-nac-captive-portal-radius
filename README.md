@@ -17,25 +17,7 @@
 
 ออกแบบแยกโซนเครือข่ายออกเป็น 3 วงอย่างชัดเจน เพื่อไม่ให้เครื่อง Client ที่ยังไม่ผ่านการยืนยันตัวตนสามารถเข้าถึง Auth Server ได้โดยตรง:
 
-```mermaid
-flowchart TB
-    Internet["🌐 Internet"]
-    
-    subgraph VM1["VM1: pfSense CE 2.7.2 (Gateway / Firewall / Captive Portal)"]
-        WAN["WAN (em0 - VMnet8 NAT)<br/>DHCP Client"]
-        LAN["LAN (em1 - VMnet3 Host-Only)<br/>192.168.10.1/24<br/>Captive Portal + DHCP (.20-.220)"]
-        OPT1["OPT1 (em2 - VMnet4 Host-Only)<br/>192.168.20.1/24<br/>Firewall: Allow OPT1 to Any"]
-    end
-
-    VM3["💻 VM3: Client (Ubuntu Desktop 26.04)<br/>IP: 192.168.10.x (DHCP)"]
-    VM2["🗄️ VM2: Auth Server (Ubuntu Server 26.04)<br/>FreeRADIUS 3.2.8 + PostgreSQL 18<br/>Static IP: 192.168.20.10/24"]
-    Host["🖥️ Admin PC (Windows Host)<br/>VMnet4 IP: 192.168.20.254<br/>(WebGUI / SSH / Wireshark)"]
-
-    Internet <--> WAN
-    LAN <-->|"Client Network (VMnet3)"| VM3
-    OPT1 <-->|"RADIUS UDP 1812/1813 (VMnet4)"| VM2
-    OPT1 <-->|"Management (VMnet4)"| Host
-```
+![Network Topology](screenshots/00-network-topology.png)
 
 ### สรุปเครื่องจำลองและวงเครือข่าย
 | เครื่อง / วงเครือข่าย | ระบบปฏิบัติการ / หน้าที่ | VMware Network | IP Address |
