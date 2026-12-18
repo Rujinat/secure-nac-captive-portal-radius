@@ -1,3 +1,5 @@
+[ภาษาไทย](README.md) | [English](README.en.md)
+
 # Captive Portal & Central Authentication Lab (pfSense + FreeRADIUS + PostgreSQL)
 
 โปรเจกต์จำลองระบบเครือข่ายองค์กรสำหรับควบคุมการเข้าถึงอินเทอร์เน็ตด้วย **Captive Portal** เชื่อมต่อกับระบบยืนยันตัวตนส่วนกลาง (**Centralized AAA: Authentication, Authorization, Accounting**) โดยจำลองการทำงานทั้งหมดบน **VMware Workstation** พร้อมประยุกต์ใช้แนวคิดด้าน **Cybersecurity** ตั้งแต่การแบ่งแยกวงเครือข่าย การเข้ารหัสรหัสผ่าน ไปจนถึงการวิเคราะห์ Packet จริง
@@ -38,7 +40,7 @@
 ---
 
 ## 🛡️ จุดเด่นด้านความปลอดภัย (Cybersecurity Highlights)
-* **Password Hashing (`bcrypt $2b$12$` + Salt):** ไม่เก็บรหัสผ่านเป็นตัวหนังสือธรรมดา (Plaintext) ในฐานข้อมูล แต่ใช้ `bcrypt` ผ่าน `Crypt-Password` ที่มี Salt สุ่มเฉพาะแต่ละบัญชีและมี Cost Factor สูงเพื่อชะลอการ Brute-force
+* **Password Hashing (`bcrypt $2b$12$` + Salt):** ไม่เก็บรหัสผ่านเป็นตัวหนังสือธรรมดา (Plaintext) ในฐานข้อมูล แต่ใช้ `bcrypt` ผ่าน `Crypt-Password` ที่มี Salt สุ่มเฉพาะแต่ละบัญชีและมี Cost Factor สูงเพื่อชะลอการ Brute-force *(หมายเหตุ: เนื่องจาก `bcrypt` เป็น one-way hash จึงใช้คู่กับโปรโตคอล `PAP` ใน Captive Portal โดยตรง ไม่รองรับ `CHAP`/`MS-CHAPv2` ที่ต้องใช้ Cleartext/NT-Hash)*
 * **Network Segmentation:** แยกวง Client (`192.168.10.0/24`) ออกจากวง Auth Server (`192.168.20.0/24`) ป้องกันไม่ให้ Client สแกนหรือโจมตี Database/RADIUS Server โดยตรง
 * **Shared Secret & Encrypted AVP:** กำหนด Shared Secret ระหว่าง pfSense กับ FreeRADIUS เพื่อป้องกันการปลอมแปลงคำขอ (Spoofing) และเข้ารหัส `User-Password` AVP ระหว่างส่งผ่านเครือข่าย
 * **Least Privilege Database User:** สร้างบัญชี `radius` แยกสำหรับใช้งานเฉพาะฐานข้อมูล `radius` ไม่ใช้บัญชีแอดมินสูงสุด (`postgres`)
