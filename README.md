@@ -6,7 +6,7 @@
 
 ---
 
-## 🎯 เป้าหมายของโปรเจกต์
+## เป้าหมายของโปรเจกต์
 1. **กั้นสิทธิ์การเข้าถึงอินเทอร์เน็ต:** อุปกรณ์ที่เชื่อมต่อเข้ามาในวง Guest/Client จะยังไม่สามารถออกอินเทอร์เน็ตได้ จนกว่าจะผ่านหน้า Login ของ Captive Portal
 2. **ยืนยันตัวตนจากฐานข้อมูลกลาง:** ตรวจสอบ Username และ Password ผ่านโปรโตคอล RADIUS (`UDP 1812`) กับฐานข้อมูล PostgreSQL
    - ข้อมูลถูกต้อง -> ตอบกลับ `Access-Accept` และเปิดสิทธิ์ให้ออกเน็ตได้
@@ -15,7 +15,7 @@
 
 ---
 
-## 🏗️ แผนผังเครือข่าย (Network Topology)
+## แผนผังเครือข่าย (Network Topology)
 
 ออกแบบแยกโซนเครือข่ายออกเป็น 3 วงอย่างชัดเจน เพื่อไม่ให้เครื่อง Client ที่ยังไม่ผ่านการยืนยันตัวตนสามารถเข้าถึง Auth Server ได้โดยตรง:
 
@@ -30,7 +30,7 @@
 
 ---
 
-## ⚙️ ขั้นตอนการทำงานของระบบ (Authentication & Accounting Flow)
+## ขั้นตอนการทำงานของระบบ (Authentication & Accounting Flow)
 1. **VM3 (Client)** เชื่อมต่อวง LAN และได้รับ IP พร้อม DNS (`192.168.10.1`) จาก pfSense
 2. เมื่อเปิดเว็บ (เช่น `http://neverssl.com`) pfSense จะกั้นการออกเน็ตและส่งหน้า **Captive Portal** ขึ้นมาให้กรอก Username/Password
 3. เมื่อกด Login ตัว pfSense จะส่ง Packet **`Access-Request`** (พอร์ต `UDP 1812`, โปรโตคอล `PAP`) ข้ามไปยัง **VM2 (FreeRADIUS)** พร้อมแนบ **Shared Secret**
@@ -39,7 +39,7 @@
 
 ---
 
-## 🛡️ จุดเด่นด้านความปลอดภัย (Cybersecurity Highlights)
+## จุดเด่นด้านความปลอดภัย (Cybersecurity Highlights)
 * **Password Hashing (`bcrypt $2b$12$` + Salt):** ไม่เก็บรหัสผ่านเป็นตัวหนังสือธรรมดา (Plaintext) ในฐานข้อมูล แต่ใช้ `bcrypt` ผ่าน `Crypt-Password` ที่มี Salt สุ่มเฉพาะแต่ละบัญชีและมี Cost Factor สูงเพื่อชะลอการ Brute-force *(หมายเหตุ: เนื่องจาก `bcrypt` เป็น one-way hash จึงใช้คู่กับโปรโตคอล `PAP` ใน Captive Portal โดยตรง ไม่รองรับ `CHAP`/`MS-CHAPv2` ที่ต้องใช้ Cleartext/NT-Hash)*
 * **Network Segmentation:** แยกวง Client (`192.168.10.0/24`) ออกจากวง Auth Server (`192.168.20.0/24`) ป้องกันไม่ให้ Client สแกนหรือโจมตี Database/RADIUS Server โดยตรง
 * **Shared Secret & Encrypted AVP:** กำหนด Shared Secret ระหว่าง pfSense กับ FreeRADIUS เพื่อป้องกันการปลอมแปลงคำขอ (Spoofing) และเข้ารหัส `User-Password` AVP ระหว่างส่งผ่านเครือข่าย
@@ -48,7 +48,7 @@
 
 ---
 
-## 🛠️ ปัญหาที่พบระหว่างทำ Lab และวิธีแก้ไข (Troubleshooting)
+## ปัญหาที่พบระหว่างทำ Lab และวิธีแก้ไข (Troubleshooting)
 1. **เข้าหน้าเว็บ pfSense (`192.168.20.1`) ไม่ได้ (`ERR_CONNECTION_REFUSED`):**
    * **สาเหตุ:** เมื่อเปิด Host virtual adapter บน `VMnet4` (`192.168.20.0/24`) ตัว VMware ได้จ่าย IP `192.168.20.1` ให้เครื่อง Windows ทำให้ IP ชนกับขา `OPT1` ของ pfSense
    * **วิธีแก้:** เปลี่ยน IP ของการ์ดแลนจำลอง `VMnet4` บน Windows เป็น `192.168.20.254` และเพิ่ม Firewall Rule บนขา `OPT1` ให้ Source เป็น `OPT1 subnets` (ไม่ใช่ `OPT1 address`)
@@ -61,7 +61,7 @@
 
 ---
 
-## 📸 หลักฐานการทำงานจริง (Screenshots)
+## หลักฐานการทำงานจริง (Screenshots)
 
 ### 1. การแบ่งวงเครือข่ายใน VMware Workstation (`VMnet3` & `VMnet4`)
 ![VMware Virtual Network](screenshots/01-vmware-network.png)
